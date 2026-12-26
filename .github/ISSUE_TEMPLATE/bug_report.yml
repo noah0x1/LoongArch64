@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: input
+    id: bn-version
+    attributes:
+      label: Binary Ninja version
+      placeholder: "for example 6.0.10601 stable"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux x86-64
+    validations:
+      required: true
+  - type: textarea
+    id: bytes
+    attributes:
+      label: Instruction bytes or address
+      description: If an instruction is shown wrong, paste its bytes and how it is shown now.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log output
+      description: Everything with "LoongArch64" from the Binary Ninja log.
+      render: text
