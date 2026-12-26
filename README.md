@@ -4,13 +4,15 @@
 
 # LoongArch64 for Binary Ninja
 
+[![Build and test](https://github.com/noah0x1/LoongArch64/actions/workflows/build.yml/badge.svg)](https://github.com/noah0x1/LoongArch64/actions/workflows/build.yml)
+
 Open LoongArch64 ELF files in [Binary Ninja](https://binary.ninja/) and get disassembly and decompiled code. Works on macOS (Apple Silicon and Intel) and Linux x86-64, with nothing to build.
 
 <img width="1688" height="939" alt="Disassembly and High Level IL side by side" src="https://github.com/user-attachments/assets/8a7db11e-661e-4862-a801-d773448b775f" />
 
 ## Features
 
-- **Disassembler** with more than 2000 opcodes, including aliases like `move`, `li.w` and `ret`
+- **Disassembler** with more than 2000 opcodes, including aliases like `move`, `li.w` and `ret`, [tested against LLVM](macos/tests)
 - **Decompiler support**: instructions are lifted to Binary Ninja's IL, and the ones without their own lifting show up as intrinsics
 - **Names for imported functions**: `strlen` instead of `sub_...`
 - **Types for `main` and common libc functions**, so you see `char*` and not just `int64_t` (macOS)
@@ -79,7 +81,7 @@ The macOS version yes. The Linux version stays as it is, because I don't use Lin
 Binary Ninja doesn't support it out of the box, and I wanted to build an architecture plugin to get better at C/C++ and Asm.
 
 **Can I help?**
-Sure, that would be a big help. Open an [issue](https://github.com/noah0x1/LoongArch64/issues) or send a pull request.
+Sure, that would be a big help. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
