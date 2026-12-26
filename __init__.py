@@ -20,14 +20,19 @@ def _already_registered():
 
 def _load():
     global _lib
-    if platform.system() != 'Linux' or platform.machine() != 'x86_64':
-        log_error('%s: the native plugin only supports Linux x86-64. If you still get this error open a issue on my github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
+    here = os.path.dirname(os.path.abspath(__file__))
+    if platform.system() == 'Darwin':
+        native, lib_name = os.path.join(here, 'macos', 'native'), 'libarch_la64.dylib'
+    elif platform.system() == 'Linux' and platform.machine() == 'x86_64':
+        native, lib_name = os.path.join(here, 'native'), 'libarch_la64.so'
+    else:
+        log_error('%s: the native plugin only supports Linux x86-64 and macOS. If you still get this error open a issue on my github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
         return
     if _already_registered():
         log_info('%s: architecture already registered, the bundled native plugin is not loaded. If you still get this error open a issue on my (thanks ;-) !!!)github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
         return
     abi = core.BNGetCurrentCoreABIVersion()
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'native', 'abi%d' % abi, 'libarch_la64.so')
+    path = os.path.join(native, 'abi%d' % abi, lib_name)
     if not os.path.isfile(path):
         log_error('%s: no prebuilt native plugin for core ABI %d, build it from source. If If you still get this error open a issue on my (thanks ;-) !!!)github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % (ARCH_NAME, abi))
         return
@@ -48,3 +53,10 @@ def _load():
 
 
 _load()
+
+if platform.system() == 'Darwin' and binaryninja.core_ui_enabled():
+    try:
+        from .macos import panel
+        panel.register()
+    except Exception as e:
+        log_error('%s: the settings panel could not be loaded, everything else still works: %s' % (ARCH_NAME, e))
