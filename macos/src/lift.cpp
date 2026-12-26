@@ -845,6 +845,9 @@ static bool reads_dest(std::string_view m)
 		if ((starts(q, "ss") && rlra_ni(q.substr(2))) || (starts(q, "s") && rlra_ni(q.substr(1))))
 			return true;
 	}
+	// amcas compares memory with rd, sc.q stores rd as the low half
+	if (starts(m, "amcas") || m == "sc.q")
+		return true;
 	return starts(m, "xvinsve0") || starts(m, "csrwr") || starts(m, "csrxchg") ||
 	       starts(m, "gcsrwr") || starts(m, "gcsrxchg") || starts(m, "x86settag");
 }
