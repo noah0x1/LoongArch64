@@ -14,7 +14,7 @@ OBJ    := $(patsubst src/%.cpp,build/%.o,$(SRC))
 TARGET := build/libarch_la64.dylib
 HDRS   := include/la64.hpp include/la64_bn.hpp $(BN_API)/binaryninjacore.h
 
-.PHONY: all install uninstall header prebuilt test clean distclean
+.PHONY: all install uninstall header prebuilt test test-lift clean distclean
 
 all: $(TARGET)
 
@@ -60,6 +60,11 @@ test: | build
 	$(CXX) -std=c++20 -O1 -Wall -Wextra -Iinclude -o build/dump tests/dump.cpp src/decode.cpp src/ladis.cpp src/opcodes.cpp
 	build/dump > build/dump.txt
 	python3 tests/compare_llvm.py "$(LLVM_MC)" < build/dump.txt
+
+# Calculates the lifted code and compares it with the expected results
+test-lift: $(BN_API)/binaryninjacore.h | build
+	$(CXX) -std=c++20 -O1 -Wall -Wextra -Iinclude -isystem $(BN_API) -o build/lift_test tests/lift_test.cpp src/lift.cpp src/decode.cpp src/ladis.cpp src/opcodes.cpp
+	build/lift_test
 
 clean:
 	rm -rf build
