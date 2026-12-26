@@ -33,7 +33,10 @@ static void view_loaded(void *ctxt, BNBinaryView *view)
 {
 	if (!is_la64(ctxt, view) || !is_elf(view))
 		return;
-	name_plt(ctxt, view);
+	if (la_setting(LA_SET_NAME_PLT, view))
+		name_plt(ctxt, view);
+	if (!la_setting(LA_SET_LIBC_TYPES, view))
+		return;
 	if (BNPlatform *platform = BNGetDefaultPlatform(view)) {
 		la_type_main(view, platform);
 		BNFreePlatform(platform);
@@ -48,7 +51,7 @@ static void merge_split(BNBinaryView *view, bool user)
 
 static void analysis_done(void *ctxt, BNBinaryView *view)
 {
-	if (is_la64(ctxt, view))
+	if (is_la64(ctxt, view) && la_setting(LA_SET_MERGE_SPLIT, view))
 		merge_split(view, false);
 }
 
@@ -71,7 +74,8 @@ extern "C" BINARYNINJAPLUGIN bool CorePluginInit()
 {
 	if (g_initialized)
 		return true;
-	if (!la_init() || !la_lift_init()) {
+	la_register_settings();
+	if (!la_init(la_setting(LA_SET_NUMERIC_REGS)) || !la_lift_init()) {
 		BNLogError("LoongArch64: could not build opcode tables");
 		return false;
 	}

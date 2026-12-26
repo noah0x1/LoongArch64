@@ -801,6 +801,14 @@ static void lift_vrepli(BNArchitecture *arch, const Insn &in, IL &il)
 	il.append(il.set_reg(size, reg, il.imm(size, 0)));
 }
 
+static void lift_barrier(BNArchitecture *arch, const Insn &in, IL &il)
+{
+	if (la_display_settings().hide_barriers)
+		il.append(il.nop());
+	else
+		lift_intrinsic(arch, in, il);
+}
+
 struct op_sig {
 	uint16_t intrinsic = 0;
 	std::vector<uint8_t> out, in;               // operand indices
@@ -977,6 +985,7 @@ static const struct { lift_fn fn; std::vector<std::string_view> names; } LIFTERS
 		"amor.b", "amor.h", "amor.w", "amor.d", "amor_db.b", "amor_db.h", "amor_db.w", "amor_db.d",
 		"amxor.b", "amxor.h", "amxor.w", "amxor.d", "amxor_db.b", "amxor_db.h", "amxor_db.w", "amxor_db.d" } },
 	{ lift_prefetch, { "preld", "preldx" } },
+	{ lift_barrier, { "dbar", "ibar" } },
 	{ lift_bcc, { "beq", "bne", "blt", "bge", "bltu", "bgeu" } },
 	{ lift_bccz, { "beqz", "bnez" } },
 	{ lift_bcfp, { "bceqz", "bcnez" } },

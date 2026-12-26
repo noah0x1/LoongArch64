@@ -90,7 +90,7 @@ extern std::array<uint32_t, LA_NBUCKETS + 1> la_bucket_start;
 extern std::vector<uint16_t> la_bucket_list;
 
 // ladis.cpp
-bool la_init();
+bool la_init(bool numeric_registers = false);
 const char *la_name(const la_insn &insn);
 const char *la_reg_name(unsigned type, uint64_t value);
 const char *la_alias(const la_insn &insn, std::array<la_operand, LA_MAX_OPS> &ops, unsigned &nops);

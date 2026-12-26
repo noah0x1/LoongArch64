@@ -22,7 +22,8 @@ static constexpr const char *FPR[32] = {
 	"$ft8", "$ft9", "$ft10", "$ft11", "$ft12", "$ft13", "$ft14", "$ft15",
 	"$fs0", "$fs1", "$fs2", "$fs3", "$fs4", "$fs5", "$fs6", "$fs7",
 };
-static std::array<std::string, 32> VR, XR;
+static std::array<std::string, 32> RN, FN, VR, XR;
+static bool g_numeric;  // $r4 instead of $a0
 static std::array<std::string, 8> FCC;
 static std::array<std::string, 4> FCSR, SCR;
 
@@ -36,8 +37,8 @@ static void numbered(std::array<std::string, N> &names, const char *prefix)
 const char *la_reg_name(unsigned type, uint64_t v)
 {
 	switch (type) {
-	case LA_T_GPR:  return v < 32 ? GPR[v] : "?";
-	case LA_T_FPR:  return v < 32 ? FPR[v] : "?";
+	case LA_T_GPR:  return v >= 32 ? "?" : g_numeric ? RN[v].c_str() : GPR[v];
+	case LA_T_FPR:  return v >= 32 ? "?" : g_numeric ? FN[v].c_str() : FPR[v];
 	case LA_T_VR:   return v < 32 ? VR[v].c_str() : "?";
 	case LA_T_XR:   return v < 32 ? XR[v].c_str() : "?";
 	case LA_T_FCC:  return v < 8 ? FCC[v].c_str() : "?";
@@ -140,8 +141,11 @@ static int spec_index(std::string_view s)
 	return static_cast<int>(la_specs.size() - 1);
 }
 
-bool la_init()
+bool la_init(bool numeric_registers)
 {
+	g_numeric = numeric_registers;
+	numbered(RN, "$r");
+	numbered(FN, "$f");
 	numbered(VR, "$vr");
 	numbered(XR, "$xr");
 	numbered(FCC, "$fcc");

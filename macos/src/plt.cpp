@@ -77,6 +77,7 @@ size_t la_name_plt_stubs(BNBinaryView *view)
 		return 0;
 	const auto names = jump_slot_names(view, *rela, *dynsym, *dynstr);
 
+	const bool types = la_setting(LA_SET_LIBC_TYPES, view);
 	size_t count = 0;
 	BNPlatform *platform = BNGetDefaultPlatform(view);
 	for (uint64_t addr = plt->start; addr + 15 < plt->end; addr += 4) {
@@ -93,7 +94,7 @@ size_t la_name_plt_stubs(BNBinaryView *view)
 		BNDefineAutoSymbol(view, sym);
 		if (platform) {
 			if (BNFunction *func = BNAddFunctionForAnalysis(view, platform, addr, false, nullptr)) {
-				if (BNType *type = la_libc_type(view, platform, name)) {
+				if (BNType *type = types ? la_libc_type(view, platform, name) : nullptr) {
 					BNApplyImportedTypes(func, sym, type);
 					BNFreeType(type);
 				}

@@ -53,3 +53,10 @@ def _load():
 
 
 _load()
+
+if platform.system() == 'Darwin' and binaryninja.core_ui_enabled():
+    try:
+        from .macos import panel
+        panel.register()
+    except Exception as e:
+        log_error('%s: the settings panel could not be loaded, everything else still works: %s' % (ARCH_NAME, e))

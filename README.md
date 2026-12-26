@@ -12,22 +12,40 @@ SUPPORTS MACOS (APPLE SILICON + INTEL) AND LINUX X86-64
 | Plugin version | 0.4.0 and newer | 0.3.0 (last version) |
 | CPU | Apple Silicon (arm64) and Intel (x86-64) | x86-64 |
 | Binary Ninja | 5.2, 5.3, 6.0 | 5.2, 5.3, 6.0 |
-| Written in | C++ only | C and x86-64 Asm |
+| Written in | C++, sidebar panel in Python | C and x86-64 Asm |
 | Code | [`macos/`](macos) | [`src/`](src), [`include/`](include), [`native/`](native) |
 
 Only in the macOS version:
 
 - Fix for [#1](https://github.com/noah0x1/LoongArch64/issues/1): functions that got split behind a conditional branch (`{sub_...}` after a `bne`) are merged again. You can also run it by hand with `Plugins > LoongArch64 > Merge split functions`.
 - Types for `main` and common libc functions, so you get `char*` and `void*` in the decompiled code and not just `int64_t`.
+- Settings with their own panel in the sidebar (see [Settings](#settings)).
+
+> **Note:** the macOS version was only tested against a simulated Binary Ninja core, not in the real app yet. If something does not work, open a [issue](https://github.com/noah0x1/LoongArch64/issues).
 
 You might see some issues in the log window if it says ABI is outdated you can update it on your own with the .sh scripts, for macOS in [`macos/tools`](macos/tools) and for Linux in [`tools`](tools).
 
 For new **features** ore **bugs** open a [issue](https://github.com/noah0x1/LoongArch64/issues).
 
+### Settings
+
+Only on macOS. Click the <img src="assets/sidebar.png" width="18"> icon in the sidebar, or search for `LoongArch64` in the Binary Ninja settings.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Show aliases | on | `move`, `li.w`, `ret` instead of `or`, `addi.w`, `jirl` |
+| Show PC-relative targets | on | shows the calculated address behind `pcaddi`, `pcalau12i` and so on |
+| Numeric register names | off | `$r4` instead of `$a0` (needs a restart) |
+| Number format | auto | `auto`, `hex` or `decimal` |
+| Hide memory barriers | off | leaves `dbar` and `ibar` out of the decompiled code |
+| Name imported functions | on | `strlen` instead of `sub_...` for PLT stubs |
+| Add libc types | on | types for `main` and common libc functions |
+| Merge split functions | on | the fix for [#1](https://github.com/noah0x1/LoongArch64/issues/1) |
+
 ### Random questions no one asked me:
 
 1. On what OS can i use it? 
-> macOS (Apple Silicon and Intel) and Linux x86-64. The macOS version is C++ only, the Linux version uses Asm.
+> macOS (Apple Silicon and Intel) and Linux x86-64. The macOS version is C++ and has no Asm, the Linux version uses Asm.
 
 2. Will there be a Version for Windows? 
 > Could be i release it for Windows to. (when some one wants to help me it **could be** soon here.)

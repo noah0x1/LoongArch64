@@ -159,12 +159,14 @@ static std::string hex(uint64_t v)
 	return buf;
 }
 
-static std::string imm_text(unsigned type, int64_t v)
+static std::string imm_text(unsigned type, int64_t v, la_number_format format)
 {
 	const uint64_t u = static_cast<uint64_t>(v);
+	if (format == la_number_format::decimal)
+		return std::to_string(v);
 	if (type == LA_T_UIMM)
 		return hex(u);
-	if (v > -4096 && v < 4096)
+	if (format == la_number_format::automatic && v > -4096 && v < 4096)
 		return std::to_string(v);
 	return v < 0 ? "-" + hex(0 - u) : hex(u);
 }
@@ -178,7 +180,15 @@ static bool get_instruction_text(void *, const uint8_t *data, uint64_t addr, siz
 
 	std::array<la_operand, LA_MAX_OPS> ops;
 	unsigned nops;
-	const std::string name = la_alias(insn, ops, nops);
+	const la_display display = la_display_settings();
+	std::string name;
+	if (display.aliases) {
+		name = la_alias(insn, ops, nops);
+	} else {
+		name = la_name(insn);
+		ops = insn.ops;
+		nops = insn.nops;
+	}
 
 	std::vector<BNInstructionTextToken> tokens;
 	tokens.push_back(make_token(InstructionToken, name, 0));
@@ -196,9 +206,9 @@ static bool get_instruction_text(void *, const uint8_t *data, uint64_t addr, siz
 		else if (o.type == LA_T_ADDR)
 			tokens.push_back(make_token(PossibleAddressToken, hex(value), value));
 		else
-			tokens.push_back(make_token(IntegerToken, imm_text(o.type, o.value), value));
+			tokens.push_back(make_token(IntegerToken, imm_text(o.type, o.value, display.numbers), value));
 	}
-	if (g_pcrel[insn.index]) {
+	if (g_pcrel[insn.index] && display.pcrel_targets) {
 		const uint64_t value = la_pcrel_value(insn);
 		tokens.push_back(make_token(TextToken, "  # ", 0));
 		tokens.push_back(make_token(PossibleAddressToken, hex(value), value));
