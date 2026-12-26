@@ -10,12 +10,16 @@ permissions:
 
 jobs:
   test:
-    name: Disassembler against LLVM
+    name: Disassembler and lifter tests
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y llvm
       - run: make -C macos test
+      - run: |
+          mkdir -p macos/third_party
+          curl -fsSL -o macos/third_party/binaryninjacore.h https://raw.githubusercontent.com/Vector35/binaryninja-api/refs/tags/stable/6.0.10601/binaryninjacore.h
+          make -C macos test-lift
 
   macos:
     name: Build for macOS
