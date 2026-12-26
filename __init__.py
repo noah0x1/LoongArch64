@@ -7,6 +7,8 @@ from binaryninja import _binaryninjacore as core
 from binaryninja.log import log_error, log_info
 
 ARCH_NAME = 'LoongArch64'
+REPO_URL = 'https://github.com/noah0x1/LoongArch64'
+ISSUES_URL = REPO_URL + '/issues'
 _lib = None
 
 
@@ -26,28 +28,28 @@ def _load():
     elif platform.system() == 'Linux' and platform.machine() == 'x86_64':
         native, lib_name = os.path.join(here, 'native'), 'libarch_la64.so'
     else:
-        log_error('%s: the native plugin only supports Linux x86-64 and macOS. If you still get this error open a issue on my github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
+        log_error('%s: the native plugin only supports Linux x86-64 and macOS. If you use one of them and still get this error, please open an issue: %s' % (ARCH_NAME, ISSUES_URL))
         return
     if _already_registered():
-        log_info('%s: architecture already registered, the bundled native plugin is not loaded. If you still get this error open a issue on my (thanks ;-) !!!)github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
+        log_info('%s: architecture already registered, the bundled native plugin is not loaded. If you did not install another LoongArch64 plugin, please open an issue: %s' % (ARCH_NAME, ISSUES_URL))
         return
     abi = core.BNGetCurrentCoreABIVersion()
     path = os.path.join(native, 'abi%d' % abi, lib_name)
     if not os.path.isfile(path):
-        log_error('%s: no prebuilt native plugin for core ABI %d, build it from source. If If you still get this error open a issue on my (thanks ;-) !!!)github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % (ARCH_NAME, abi))
+        log_error('%s: no prebuilt native plugin for core ABI %d, build it from source. If that does not help, please open an issue: %s' % (ARCH_NAME, abi, ISSUES_URL))
         return
     try:
         lib = ctypes.CDLL(path)
     except OSError as e:
-        log_error('%s: could not load %s: %s hope this helps. If not i would like you to visit my github-issues and do a issue for a bug fix. : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % (ARCH_NAME, path, e))
+        log_error('%s: could not load %s: %s. If this keeps happening, please open an issue: %s' % (ARCH_NAME, path, e, ISSUES_URL))
         return
     lib.CorePluginABIVersion.restype = ctypes.c_uint32
     lib.CorePluginInit.restype = ctypes.c_bool
     if lib.CorePluginABIVersion() != abi:
-        log_error('%s: %s was built for a different core ABI. You can try to build a version urself, for a newer ABI via the tools folder on my github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/tree/main/tools' % (ARCH_NAME, path))
+        log_error('%s: %s was built for a different core ABI. You can build it yourself, see the installation section: %s' % (ARCH_NAME, path, REPO_URL))
         return
     if not lib.CorePluginInit():
-        log_error('%s: native plugin initialization failed. If this error keeps popping up i would like you to open a issue on my github : https://github.com/noah0x1/LoongArch64-Binary-Ninja-Binja-Plug-in/issues' % ARCH_NAME)
+        log_error('%s: native plugin initialization failed. If this keeps happening, please open an issue: %s' % (ARCH_NAME, ISSUES_URL))
         return
     _lib = lib
 
