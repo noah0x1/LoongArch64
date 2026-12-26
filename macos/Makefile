@@ -1,5 +1,6 @@
 BN_APP     ?= /Applications/Binary Ninja.app
 BN_API     ?= third_party
+LLVM_MC    ?= llvm-mc
 PLUGIN_DIR ?= $(HOME)/Library/Application Support/Binary Ninja/plugins
 ARCHS      ?= -arch arm64 -arch x86_64
 
@@ -13,7 +14,7 @@ OBJ    := $(patsubst src/%.cpp,build/%.o,$(SRC))
 TARGET := build/libarch_la64.dylib
 HDRS   := include/la64.hpp include/la64_bn.hpp $(BN_API)/binaryninjacore.h
 
-.PHONY: all install uninstall header prebuilt clean distclean
+.PHONY: all install uninstall header prebuilt test clean distclean
 
 all: $(TARGET)
 
@@ -53,6 +54,12 @@ uninstall:
 
 prebuilt:
 	sh tools/build_prebuilt.sh
+
+# Checks the disassembler against LLVM, needs llvm-mc but no Binary Ninja
+test: | build
+	$(CXX) -std=c++20 -O1 -Wall -Wextra -Iinclude -o build/dump tests/dump.cpp src/decode.cpp src/ladis.cpp src/opcodes.cpp
+	build/dump > build/dump.txt
+	python3 tests/compare_llvm.py "$(LLVM_MC)" < build/dump.txt
 
 clean:
 	rm -rf build
