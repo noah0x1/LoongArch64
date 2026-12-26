@@ -9,7 +9,7 @@ SUPPORTS MACOS (APPLE SILICON + INTEL) AND LINUX X86-64
 | | macOS | Linux |
 |---|---|---|
 | Status | **maintained**, gets all new features and fixes | **frozen**, stays available but gets no more updates |
-| Plugin version | 0.4.0 and newer | 0.3.0 (last version) |
+| Plugin version | 1.0.0 and newer | 0.3.0 (last version) |
 | CPU | Apple Silicon (arm64) and Intel (x86-64) | x86-64 |
 | Binary Ninja | 5.2, 5.3, 6.0 | 5.2, 5.3, 6.0 |
 | Written in | C++, sidebar panel in Python | C and x86-64 Asm |
